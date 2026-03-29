@@ -1,0 +1,43 @@
+{% extends "layouts/base-fullscreen.html" %}
+
+{% block title %} Sign In {% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center min-vh-100"
+     style="background: url('https://images.unsplash.com/photo-1497294815431-9365093b7331?auto=format&fit=crop&w=1950&q=80') center/cover no-repeat;">
+  <div class="auth-card" style="width: 100%; max-width: 420px; margin: 24px;">
+
+    <div class="auth-header">
+      <h4>Kundrathur Municipal DSS</h4>
+      <p>
+        {% if msg %}{{ msg | safe }}{% else %}Enter your credentials{% endif %}
+      </p>
+    </div>
+
+    <div class="auth-body">
+      <form method="post" action="">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.username(class="form-control", placeholder="Username") }}
+        </div>
+        <div class="mb-3">
+          {{ form.password(class="form-control", type="password", placeholder="Password") }}
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="rememberMe">
+          <label class="form-check-label" for="rememberMe" style="font-size:13px;">Remember me</label>
+        </div>
+        <button type="submit" name="login" class="btn-dss">Sign In</button>
+      </form>
+    </div>
+
+    <div class="auth-footer">
+      <p style="font-size:14px; margin:0;">
+        Don't have an account?
+        <a href="{{ url_for('authentication_blueprint.register') }}">Sign Up</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,12 @@
+{% extends "layouts/base-fullscreen.html" %}
+{% block title %} 403 Forbidden {% endblock %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center min-vh-100" style="background:linear-gradient(135deg,#1a1a2e,#16213e);">
+  <div class="text-center">
+    <h1 style="font-size:96px; font-weight:900; color:#ffc107;">403</h1>
+    <h4 style="color:#fff; margin-bottom:8px;">Access Forbidden</h4>
+    <p style="color:rgba(255,255,255,0.6);">You don't have permission to view this page.</p>
+    <a href="/login" class="btn-dss" style="display:inline-block; width:auto; padding:12px 36px; margin-top:16px;">Sign In</a>
+  </div>
+</div>
+{% endblock content %}

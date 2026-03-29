@@ -1,0 +1,101 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Upload Data {% endblock %}
+
+{% block stylesheets %}
+<style>
+  .drop-zone {
+    border: 2px dashed var(--dss-primary);
+    border-radius: 16px;
+    padding: 60px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.3s, border-color 0.3s;
+    background: rgba(233,30,99,0.03);
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    background: rgba(233,30,99,0.1);
+    border-color: var(--dss-primary-dark);
+  }
+  .drop-zone .material-icons { font-size: 56px; color: var(--dss-primary); }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<!-- Flash messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert" style="border-radius:10px;">
+        {{ message|safe }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="dss-card">
+      <div style="background:linear-gradient(195deg,var(--dss-primary),var(--dss-primary-dark)); padding:20px 24px; border-radius:var(--dss-radius) var(--dss-radius) 0 0;">
+        <h6 style="color:#fff; margin:0; font-weight:700;">
+          <i class="material-icons" style="vertical-align:middle; font-size:18px; margin-right:6px;">cloud_upload</i>
+          Upload .xlsx Workbook
+        </h6>
+      </div>
+      <div style="padding:32px 24px;">
+        <p style="font-size:14px; color:#7b809a; margin-bottom:24px;">
+          Upload the latest MCC waste collection registers in <strong>.xlsx</strong> format.
+          The system will parse the <em>MCC</em> and <em>Dry</em> sheets, validate columns,
+          and import records into the database automatically.
+        </p>
+
+        <form action="{{ url_for('home_blueprint.upload_mcc_register') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+          <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+            <i class="material-icons">cloud_upload</i>
+            <p style="margin:12px 0 0; font-size:14px; color:#344767;">
+              <strong>Drag & drop</strong> .xlsx files here or <strong>click</strong> to browse
+            </p>
+            <p style="margin:6px 0 0; font-size:12px; color:#7b809a;" id="fileNames">No file selected</p>
+          </div>
+
+          <input type="file" name="files" id="fileInput" style="display:none;" accept=".xlsx,.xls" multiple required>
+
+          <div class="text-center mt-4">
+            <button type="submit" class="btn-dss" id="uploadBtn" disabled style="width:auto; padding:12px 48px;">
+              <i class="material-icons" style="font-size:16px; vertical-align:middle; margin-right:4px;">upload</i>
+              Upload & Process
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const fileNames = document.getElementById('fileNames');
+  const uploadBtn = document.getElementById('uploadBtn');
+
+  ['dragenter','dragover'].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.remove('dragover'); }));
+  dropZone.addEventListener('drop', e => { fileInput.files = e.dataTransfer.files; update(); });
+  fileInput.addEventListener('change', update);
+
+  function update() {
+    if (fileInput.files.length > 0) {
+      fileNames.textContent = Array.from(fileInput.files).map(f => f.name).join(', ');
+      uploadBtn.disabled = false;
+    } else {
+      fileNames.textContent = 'No file selected';
+      uploadBtn.disabled = true;
+    }
+  }
+});
+</script>
+{% endblock javascripts %}

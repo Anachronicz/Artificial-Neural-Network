@@ -1,0 +1,10 @@
+/* Make main content transparent */
+.main-content {
+    background-color: transparent !important;
+}
+
+/* Optional: custom style for preview table */
+.preview-table {
+    background-color: transparent !important;
+    color: #000;
+}

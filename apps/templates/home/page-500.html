@@ -1,0 +1,12 @@
+{% extends "layouts/base-fullscreen.html" %}
+{% block title %} 500 Server Error {% endblock %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center min-vh-100" style="background:linear-gradient(135deg,#1a1a2e,#16213e);">
+  <div class="text-center">
+    <h1 style="font-size:96px; font-weight:900; color:#dc3545;">500</h1>
+    <h4 style="color:#fff; margin-bottom:8px;">Internal Server Error</h4>
+    <p style="color:rgba(255,255,255,0.6);">Something went wrong. Please try again later.</p>
+    <a href="/index" class="btn-dss" style="display:inline-block; width:auto; padding:12px 36px; margin-top:16px;">Go to Dashboard</a>
+  </div>
+</div>
+{% endblock content %}

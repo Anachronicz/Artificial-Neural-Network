@@ -1,0 +1,16 @@
+<!-- ===================== Navbar ===================== -->
+<header class="dss-navbar">
+  <div class="breadcrumb-area">
+    <span class="breadcrumb-text">Pages / {{ segment }}</span>
+    <h6 class="page-title">{{ segment.replace('.html','').replace('-', ' ') }}</h6>
+  </div>
+  <div class="nav-actions">
+    <!-- Mobile sidebar toggle -->
+    <a href="javascript:;" id="sidebarToggle" class="d-lg-none">
+      <i class="material-icons" style="font-size:24px;">menu</i>
+    </a>
+    <a href="{{ url_for('authentication_blueprint.logout') }}">
+      <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </a>
+  </div>
+</header>

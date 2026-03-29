@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="Kundrathur Municipal Solid Waste Decision Support System">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/img/favicon.png') }}">
+  <title>Kundrathur DSS – {% block title %}{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,900|Roboto+Slab:400,700" />
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    /* ── Variables ── */
+    :root {
+      --dss-primary: #e91e63;
+      --dss-primary-dark: #c2185b;
+      --dss-dark: #1a1a2e;
+      --dss-dark-2: #16213e;
+      --dss-dark-3: #0f3460;
+      --dss-gray-bg: #f0f2f5;
+      --dss-card-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      --dss-radius: 12px;
+      --sidebar-width: 260px;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: var(--dss-gray-bg);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ── Sidebar ── */
+    .dss-sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-width);
+      height: 100vh;
+      background: linear-gradient(195deg, var(--dss-dark) 0%, var(--dss-dark-2) 100%);
+      z-index: 1000;
+      padding: 24px 16px;
+      overflow-y: auto;
+      transition: transform 0.3s ease;
+    }
+    .dss-sidebar .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: 16px;
+      text-decoration: none;
+    }
+    .dss-sidebar .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+    .dss-sidebar .brand span {
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .dss-sidebar .nav-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .dss-sidebar .nav-list li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      margin-bottom: 2px;
+    }
+    .dss-sidebar .nav-list li a:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.08);
+    }
+    .dss-sidebar .nav-list li a.active {
+      color: #fff;
+      background: linear-gradient(195deg, var(--dss-primary) 0%, var(--dss-primary-dark) 100%);
+      box-shadow: 0 4px 12px rgba(233,30,99,0.4);
+    }
+    .dss-sidebar .nav-list li a .material-icons {
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+    }
+    .dss-sidebar .nav-section {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 20px 14px 8px;
+    }
+    .dss-sidebar .support-btn {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      background: linear-gradient(195deg, var(--dss-primary), var(--dss-primary-dark));
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      text-align: center;
+      text-decoration: none;
+      margin-top: 20px;
+      transition: opacity 0.2s;
+    }
+    .dss-sidebar .support-btn:hover { opacity: 0.9; color: #fff; }
+
+    /* ── Main Content ── */
+    .dss-main {
+      margin-left: var(--sidebar-width);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── Top Navbar ── */
+    .dss-navbar {
+      background: rgba(255,255,255,0.8);
+      backdrop-filter: blur(12px);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 99;
+    }
+    .dss-navbar .breadcrumb-area .page-title {
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: capitalize;
+      margin: 0;
+      color: #344767;
+    }
+    .dss-navbar .breadcrumb-area .breadcrumb-text {
+      font-size: 12px;
+      color: #7b809a;
+    }
+    .dss-navbar .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .dss-navbar .nav-actions a {
+      color: #7b809a;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.2s;
+    }
+    .dss-navbar .nav-actions a:hover { color: var(--dss-primary); }
+
+    /* ── Cards ── */
+    .dss-card {
+      background: #fff;
+      border-radius: var(--dss-radius);
+      box-shadow: var(--dss-card-shadow);
+      border: none;
+      overflow: hidden;
+    }
+
+    /* ── KPI Cards ── */
+    .kpi-card {
+      background: #fff;
+      border-radius: var(--dss-radius);
+      box-shadow: var(--dss-card-shadow);
+      padding: 16px 20px;
+      position: relative;
+      transition: transform 0.2s;
+    }
+    .kpi-card:hover { transform: translateY(-3px); }
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: -12px;
+      left: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .kpi-icon .material-icons { color: #fff; font-size: 24px; }
+    .kpi-content { text-align: right; padding-top: 4px; }
+    .kpi-content .label { font-size: 12px; color: #7b809a; font-weight: 500; }
+    .kpi-content .value { font-size: 22px; font-weight: 700; color: #344767; }
+    .kpi-footer {
+      border-top: 1px solid #f0f2f5;
+      margin-top: 12px;
+      padding-top: 10px;
+      font-size: 12px;
+      color: #7b809a;
+    }
+
+    /* ── Footer ── */
+    .dss-footer {
+      padding: 20px 24px;
+      text-align: center;
+      color: #7b809a;
+      font-size: 13px;
+      border-top: 1px solid rgba(0,0,0,0.06);
+      margin-top: 32px;
+    }
+
+    /* ── Gradient backgrounds ── */
+    .bg-grad-primary { background: linear-gradient(195deg, var(--dss-primary), var(--dss-primary-dark)); }
+    .bg-grad-dark { background: linear-gradient(195deg, #42424a, #191919); }
+    .bg-grad-success { background: linear-gradient(195deg, #66bb6a, #43a047); }
+    .bg-grad-info { background: linear-gradient(195deg, #49a3f1, #1a73e8); }
+
+    /* ── Content area ── */
+    .dss-content { padding: 24px; }
+
+    /* ── Mobile ── */
+    @media (max-width: 991px) {
+      .dss-sidebar { transform: translateX(-100%); }
+      .dss-sidebar.open { transform: translateX(0); }
+      .dss-main { margin-left: 0; }
+    }
+
+    /* ── Buttons ── */
+    .btn-dss {
+      background: linear-gradient(195deg, var(--dss-primary), var(--dss-primary-dark));
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .btn-dss:hover { opacity: 0.9; color: #fff; box-shadow: 0 4px 12px rgba(233,30,99,0.3); }
+
+    /* ── Tables ── */
+    .dss-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .dss-table th {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7b809a;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #f0f2f5;
+    }
+    .dss-table td {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #344767;
+      border-bottom: 1px solid #f0f2f5;
+    }
+    .dss-table tr:hover td { background: #fafafa; }
+  </style>
+
+  {% block stylesheets %}{% endblock stylesheets %}
+</head>
+
+<body>
+  {% include 'includes/sidebar.html' %}
+
+  <div class="dss-main">
+    {% include 'includes/navigation.html' %}
+
+    <div class="dss-content">
+      {% block content %}{% endblock content %}
+    </div>
+
+    {% include 'includes/footer.html' %}
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // Mobile sidebar toggle
+    document.addEventListener('DOMContentLoaded', function() {
+      var toggle = document.getElementById('sidebarToggle');
+      var sidebar = document.querySelector('.dss-sidebar');
+      if (toggle && sidebar) {
+        toggle.addEventListener('click', function() {
+          sidebar.classList.toggle('open');
+        });
+      }
+    });
+  </script>
+
+  {% block javascripts %}{% endblock javascripts %}
+</body>
+</html>

@@ -1,0 +1,131 @@
+{% extends "layouts/base.html" %}
+
+{% block title %} Dashboard {% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card">
+      <div class="kpi-icon bg-grad-dark">
+        <i class="material-icons">delete</i>
+      </div>
+      <div class="kpi-content">
+        <div class="label">Total Waste (kg)</div>
+        <div class="value" id="kpi-total-waste">—</div>
+      </div>
+      <div class="kpi-footer">Cumulative waste collected</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card">
+      <div class="kpi-icon bg-grad-primary">
+        <i class="material-icons">description</i>
+      </div>
+      <div class="kpi-content">
+        <div class="label">Total Records</div>
+        <div class="value" id="kpi-total-records">—</div>
+      </div>
+      <div class="kpi-footer">Collection entries in database</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card">
+      <div class="kpi-icon bg-grad-success">
+        <i class="material-icons">location_city</i>
+      </div>
+      <div class="kpi-content">
+        <div class="label">Active Wards</div>
+        <div class="value" id="kpi-active-wards">—</div>
+      </div>
+      <div class="kpi-footer">Wards with recorded data</div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <div class="kpi-card">
+      <div class="kpi-icon bg-grad-info">
+        <i class="material-icons">terrain</i>
+      </div>
+      <div class="kpi-content">
+        <div class="label">Landfill Load</div>
+        <div class="value" id="kpi-landfill">~</div>
+      </div>
+      <div class="kpi-footer">Estimated from totals</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="dss-card">
+      <div style="background:linear-gradient(195deg,var(--dss-primary),var(--dss-primary-dark)); border-radius:var(--dss-radius) var(--dss-radius) 0 0; padding:20px;">
+        <canvas id="wasteTrendChart" height="260"></canvas>
+      </div>
+      <div style="padding:16px 20px;">
+        <h6 style="margin:0 0 4px; font-weight:700; color:#344767;">Historical Waste Trends</h6>
+        <p style="margin:0; font-size:13px; color:#7b809a;">Daily waste collection — wet vs dry.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="dss-card">
+      <div style="background:linear-gradient(195deg,#66bb6a,#43a047); border-radius:var(--dss-radius) var(--dss-radius) 0 0; padding:20px;">
+        <canvas id="wardDistChart" height="260"></canvas>
+      </div>
+      <div style="padding:16px 20px;">
+        <h6 style="margin:0 0 4px; font-weight:700; color:#344767;">Ward Distribution</h6>
+        <p style="margin:0; font-size:13px; color:#7b809a;">Waste share per ward.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Fetch KPIs
+  fetch('/api/dashboard_kpis')
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('kpi-total-waste').textContent = Number(d.total_waste_kg).toLocaleString();
+      document.getElementById('kpi-total-records').textContent = Number(d.total_records).toLocaleString();
+      document.getElementById('kpi-active-wards').textContent = d.active_wards;
+      document.getElementById('kpi-landfill').textContent = (d.total_waste_kg / 1000).toFixed(1) + ' T';
+    }).catch(() => {});
+
+  // Waste Trend Chart
+  new Chart(document.getElementById('wasteTrendChart'), {
+    type: 'line',
+    data: {
+      labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      datasets: [
+        { label: 'Wet Waste (kg)', data: [320,280,350,310,290,260,340], borderColor:'#fff', backgroundColor:'rgba(255,255,255,0.15)', fill:true, tension:0.4 },
+        { label: 'Dry Waste (kg)', data: [180,200,150,190,170,220,160], borderColor:'rgba(255,255,255,0.6)', backgroundColor:'rgba(255,255,255,0.05)', fill:true, tension:0.4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color:'#fff' } } },
+      scales: { x:{ ticks:{color:'#fff'}, grid:{color:'rgba(255,255,255,0.1)'} }, y:{ ticks:{color:'#fff'}, grid:{color:'rgba(255,255,255,0.1)'} } }
+    }
+  });
+
+  // Ward Distribution Chart
+  new Chart(document.getElementById('wardDistChart'), {
+    type: 'bar',
+    data: {
+      labels: Array.from({length:18},(_,i)=>'W'+(i+1)),
+      datasets: [{ label:'Total (kg)', data:[420,380,510,350,490,300,460,410,370,520,340,480,310,450,390,500,360,430], backgroundColor:'rgba(255,255,255,0.8)', borderRadius:4 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{display:false} },
+      scales: { x:{ticks:{color:'#fff'},grid:{display:false}}, y:{ticks:{color:'#fff'},grid:{color:'rgba(255,255,255,0.1)'}} }
+    }
+  });
+});
+</script>
+{% endblock javascripts %}

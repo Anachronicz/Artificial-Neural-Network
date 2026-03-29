@@ -1,0 +1,42 @@
+<!-- ===================== Sidebar ===================== -->
+<nav class="dss-sidebar" id="dssSidebar">
+  <a class="brand" href="/index">
+    <img src="{{ url_for('static', filename='assets/img/logo-ct.png') }}" alt="Logo"
+         onerror="this.style.display='none'">
+    <span>Kundrathur DSS</span>
+  </a>
+
+  <ul class="nav-list">
+    <li>
+      <a href="/index" class="{% if segment == 'index' %}active{% endif %}">
+        <i class="material-icons">dashboard</i> Dashboard
+      </a>
+    </li>
+    <li>
+      <a href="/tables.html" class="{% if segment == 'tables' %}active{% endif %}">
+        <i class="material-icons">table_view</i> Tables
+      </a>
+    </li>
+    <li>
+      <a href="/upload.html" class="{% if segment == 'upload' %}active{% endif %}">
+        <i class="material-icons">cloud_upload</i> Upload
+      </a>
+    </li>
+    <li>
+      <a href="/dss.html" class="{% if segment == 'dss' %}active{% endif %}">
+        <i class="material-icons">psychology</i> DSS
+      </a>
+    </li>
+  </ul>
+
+  <div class="nav-section">Account</div>
+  <ul class="nav-list">
+    <li>
+      <a href="{{ url_for('authentication_blueprint.logout') }}">
+        <i class="material-icons">logout</i> Logout
+      </a>
+    </li>
+  </ul>
+
+  <a class="support-btn" href="#">Support</a>
+</nav>

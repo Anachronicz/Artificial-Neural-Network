@@ -1,0 +1,38 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Tests and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Database & logs
+*.db
+*.sqlite3
+*.log
+
+# Virtual environments
+env/
+venv/
+.venv/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# JavaScript
+node_modules/
+package-lock.json
+
+# Media uploads (keep directory, ignore contents)
+media/uploads/*
+!media/uploads/.gitkeep
+
+# Docker
+postgres_data/

@@ -1,0 +1,16 @@
+Dockerfile
+docker-compose.yml
+.git
+.gitignore
+.env
+.idea
+.vscode
+__pycache__
+*.pyc
+.venv
+env/
+venv/
+*.DS_Store
+*.sqlite3
+*.log
+media/uploads/
