@@ -51,24 +51,34 @@ def numpy_predict(X, weights):
     return np.dot(A3, W4) + b4
 
 
-def run_prediction(input_json):
-    """Main prediction pipeline."""
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_CACHE = {}
+
+
+def _load_assets():
+    """Load model weights, preprocessors and ward geometry once per process."""
+    if not _CACHE:
+        import joblib
+        import geopandas as gpd
+        _CACHE['weights'] = load_weights(os.path.join(BASE_DIR, 'models', 'msw_bottleneck_model.h5'))
+        _CACHE['scaler']  = joblib.load(os.path.join(BASE_DIR, 'models', 'msw_standard_scaler.pkl'))
+        _CACHE['encoder'] = joblib.load(os.path.join(BASE_DIR, 'models', 'msw_ordinal_encoder.pkl'))
+        _CACHE['gdf']     = gpd.read_file(os.path.join(BASE_DIR, 'kundrathur.gpkg'), engine='pyogrio')
+    return _CACHE
+
+
+def predict_geojson(data):
+    """Run the ANN for the given request dict and return a GeoJSON string."""
     import numpy as np
     import pandas as pd
-    import joblib
-    import geopandas as gpd
 
-    BASE_DIR = os.getcwd()
     FEATURE_COLUMNS = ['ward_no', 'population', 'year', 'season', 'day']
 
-    data = json.loads(input_json)
-
-    # Load preprocessors and weights
-    print(f"Loading NumPy engine from: {BASE_DIR}", file=sys.stderr)
-    weights     = load_weights(os.path.join(BASE_DIR, 'models', 'msw_bottleneck_model.h5'))
-    scaler      = joblib.load(os.path.join(BASE_DIR, 'models', 'msw_standard_scaler.pkl'))
-    ordinal_enc = joblib.load(os.path.join(BASE_DIR, 'models', 'msw_ordinal_encoder.pkl'))
-    gdf         = gpd.read_file(os.path.join(BASE_DIR, 'kundrathur.gpkg'), engine='pyogrio')
+    assets      = _load_assets()
+    weights     = assets['weights']
+    scaler      = assets['scaler']
+    ordinal_enc = assets['encoder']
+    gdf         = assets['gdf'].copy()
 
     # Build prediction DataFrame
     records = [
@@ -89,7 +99,6 @@ def run_prediction(input_json):
 
     # Scale features
     X_scaled = scaler.transform(df_encoded[FEATURE_COLUMNS])
-    print(f"Input shape: {X_scaled.shape}", file=sys.stderr)
 
     # Predict
     predictions = numpy_predict(X_scaled, weights)
@@ -101,9 +110,12 @@ def run_prediction(input_json):
     df_predict['ward_no'] = df_predict['ward_no'].astype(int)
 
     merged_gdf = gdf.merge(df_predict, on='ward_no', how='inner')
-    print(f"Prediction complete: {len(merged_gdf)} ward(s)", file=sys.stderr)
+    return merged_gdf.to_json()
 
-    sys.stdout.write(merged_gdf.to_json())
+
+def run_prediction(input_json):
+    """CLI entry point: JSON on stdin -> GeoJSON on stdout."""
+    sys.stdout.write(predict_geojson(json.loads(input_json)))
     sys.stdout.flush()
 
 

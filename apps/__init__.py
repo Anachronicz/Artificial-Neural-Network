@@ -37,7 +37,7 @@ def configure_database(app):
             db.create_all()
         except Exception as e:
             print("> Error: DBMS Exception: " + str(e))
-            basedir = os.path.abspath(os.path.dirname(__file__))
+            basedir = os.getenv("DSS_DATA_DIR") or os.path.abspath(os.path.dirname(__file__))
             app.config["SQLALCHEMY_DATABASE_URI"] = (
                 "sqlite:///" + os.path.join(basedir, "db.sqlite3")
             )

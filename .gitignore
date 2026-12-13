@@ -36,3 +36,11 @@ media/uploads/*
 
 # Docker
 postgres_data/
+
+# Local secrets (copy .env.sample to .env)
+.env
+
+# Windows installer build
+build/
+dist/
+installer/cache/

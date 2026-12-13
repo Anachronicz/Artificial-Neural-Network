@@ -7,15 +7,18 @@ variables. Uses Gunicorn in production and the built-in dev server locally.
 """
 
 import os
+from sys import exit
+
+# Load .env BEFORE importing the config: apps.config reads the environment
+# at import time, so loading it later silently ignored the DB settings.
+from dotenv import load_dotenv
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env'))
+
 from flask_migrate import Migrate
 from flask_minify import Minify
-from sys import exit
 
 from apps.config import config_dict
 from apps import create_app, db
-
-from dotenv import load_dotenv
-load_dotenv()
 
 
 # ---------------------------------------------------------------------------
@@ -41,4 +44,4 @@ if DEBUG:
     app.logger.info('ASSETS_ROOT      = ' + app_config.ASSETS_ROOT)
 
 if __name__ == "__main__":
-    app.run()
+    app.run(host=os.getenv('HOST', '127.0.0.1'), port=int(os.getenv('PORT', '5000')))

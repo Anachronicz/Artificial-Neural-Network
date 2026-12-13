@@ -23,7 +23,9 @@ import os
 # =========================================================================
 # 1. Global Configuration
 # =========================================================================
-BASE_DIR = os.getcwd()
+# Project root (folder that holds models/ and kundrathur.gpkg). Using the
+# current working directory broke when the app was started from elsewhere.
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Feature order the trained ANN expects
 FEATURE_COLUMNS = ['ward_no', 'population', 'year', 'season', 'day']
@@ -95,8 +97,6 @@ def predict_map():
     Runs ANN inference in a subprocess and returns GeoJSON.
     """
     try:
-        import subprocess
-        import sys
 
         data = request.json
         if not data:
@@ -122,32 +122,18 @@ def predict_map():
             for wno in ward_list
         ]
 
-        worker_input = json.dumps({
+        worker_input = {
             'year':   target_year,
             'season': season,
             'day':    day,
             'wards':  wards_data,
-        })
+        }
 
-        worker_script = os.path.join(BASE_DIR, 'apps', 'predict_worker.py')
-        python_exe    = sys.executable
-
-        result = subprocess.run(
-            [python_exe, worker_script],
-            input=worker_input,
-            capture_output=True,
-            text=True,
-            timeout=120,
-            cwd=BASE_DIR,
-        )
-
-        if result.returncode != 0:
-            err_msg = result.stderr.strip() if result.stderr else 'Unknown error'
-            return jsonify({'error': f'Prediction failed: {err_msg[-500:]}'}), 500
-
-        geojson_str = result.stdout.strip()
+        # Pure-NumPy inference, run in-process (no TensorFlow needed any more)
+        from apps.predict_worker import predict_geojson
+        geojson_str = predict_geojson(worker_input)
         if not geojson_str:
-            return jsonify({'error': 'Worker returned empty output'}), 500
+            return jsonify({'error': 'Prediction returned empty output'}), 500
 
         return geojson_str, 200, {'Content-Type': 'application/json'}
 

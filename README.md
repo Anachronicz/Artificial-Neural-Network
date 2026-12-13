@@ -30,35 +30,56 @@ A full-stack **Decision Support System (DSS)** for municipal solid waste managem
 | **DSS** | ANN forecast interface with Leaflet choropleth map and results table |
 | **Login / Register** | Session-based auth with PBKDF2 password hashing |
 
-## Quick Start
+## Install on Windows (recommended)
 
-### Local Development (SQLite)
+1. Download **`KundrathurDSS-Setup-1.0.0.exe`** from the
+   [Releases page](https://github.com/Anachronicz/DSS_for_MSWM/releases/latest).
+2. Run it. It installs for your user account only, so no administrator rights are needed.
+   Python and all libraries are bundled, so nothing else has to be installed.
+3. Open **Kundrathur MSW DSS** from the desktop or the Start menu. The DSS opens in your
+   browser, and a green bin icon appears in the system tray (right-click it → *Quit* to stop).
+
+> **"Windows protected your PC"?** The installer is not code-signed yet, so SmartScreen may
+> warn the first time you run the downloaded setup. Click **More info → Run anyway**.
+> After installation the shortcut starts Python's own signed `pythonw.exe`, which Windows
+> does not block.
+
+Your data (accounts, uploads, database) lives in `%LOCALAPPDATA%\KundrathurDSS`.
+The installer ships a starter database with the Kundrathur ward, collection and LCA
+scenario data (sanitary-worker names removed). Register a new account on first start.
+
+### Building the installer
+
+```powershell
+# one-time: install Inno Setup 6 (https://jrsoftware.org/isdl.php) and Python 3.11 64-bit
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements-desktop.txt
+python desktop\export_seed_db.py                  # refresh starter DB from PostgreSQL (optional)
+powershell -ExecutionPolicy Bypass -File installer\build.ps1 -Version 1.0.0
+# -> dist\KundrathurDSS-Setup-1.0.0.exe
+```
+
+Set `SIGN_PFX` / `SIGN_PFX_PASSWORD` before building to code-sign the setup and remove the
+SmartScreen warning.
+
+## Run from source
+
+### Local development
 
 ```bash
-# 1. Clone and enter the project
-cd canned
-
-# 2. Create virtual environment
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux:
-source .venv/bin/activate
-
-# 3. Install dependencies
+git clone https://github.com/Anachronicz/DSS_for_MSWM.git
+cd DSS_for_MSWM
+python -m venv venv          # Python 3.11, 64-bit
+venv\Scripts\activate        # macOS/Linux: source venv/bin/activate
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-
-# 4. Copy static assets from the Material Dashboard template
-#    (place CSS/JS/fonts/img into apps/static/assets/)
-
-# 5. Copy ANN model files into models/
-#    - msw_bottleneck_model.h5
-#    - msw_standard_scaler.pkl
-#    - msw_ordinal_encoder.pkl
-
-# 6. Run the dev server
+copy .env.sample .env        # then fill in your PostgreSQL settings
 python run.py
 ```
+
+Without PostgreSQL you can point the app at the starter database instead:
+`set DATABASE_URL=sqlite:///desktop/seed.sqlite3` before `python run.py`.
 
 Open http://localhost:5000 → register an account → start using the DSS.
 
