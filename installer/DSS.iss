@@ -2,7 +2,7 @@
 ; Built by installer\build.ps1, which passes AppVersion and SourceDir.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\build\app"

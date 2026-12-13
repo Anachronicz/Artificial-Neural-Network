@@ -7,7 +7,7 @@
   Output: dist\KundrathurDSS-Setup-<version>.exe
 #>
 param(
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.0.1",
     [string]$PyVersion = "3.11.9",
     [switch]$NoInstaller   # only build build\app (portable folder), skip Inno Setup
 )

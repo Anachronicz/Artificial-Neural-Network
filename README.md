@@ -32,7 +32,7 @@ A full-stack **Decision Support System (DSS)** for municipal solid waste managem
 
 ## Install on Windows (recommended)
 
-1. Download **`KundrathurDSS-Setup-1.0.0.exe`** from the
+1. Download **`KundrathurDSS-Setup-1.0.1.exe`** from the
    [Releases page](https://github.com/Anachronicz/DSS_for_MSWM/releases/latest).
 2. Run it. It installs for your user account only, so no administrator rights are needed.
    Python and all libraries are bundled, so nothing else has to be installed.
@@ -56,8 +56,8 @@ python -m venv venv
 venv\Scripts\activate
 pip install -r requirements-desktop.txt
 python desktop\export_seed_db.py   # creates desktop\seed.sqlite3 from PostgreSQL (not kept in git)
-powershell -ExecutionPolicy Bypass -File installer\build.ps1 -Version 1.0.0
-# -> dist\KundrathurDSS-Setup-1.0.0.exe
+powershell -ExecutionPolicy Bypass -File installer\build.ps1 -Version 1.0.1
+# -> dist\KundrathurDSS-Setup-1.0.1.exe
 ```
 
 Set `SIGN_PFX` / `SIGN_PFX_PASSWORD` before building to code-sign the setup and remove the
