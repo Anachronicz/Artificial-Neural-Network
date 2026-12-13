@@ -2,7 +2,7 @@
 ; Built by installer\build.ps1, which passes AppVersion and SourceDir.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.1"
+  #define AppVersion "1.0.2"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\build\app"
@@ -22,10 +22,15 @@ AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}/issues
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
+; One-click setup: no wizard pages, installs straight away, then opens the app
+DisableWelcomePage=yes
+DisableDirPage=yes
 DisableProgramGroupPage=yes
-; Per-user install by default: no administrator / UAC prompt needed
+DisableReadyPage=yes
+DisableFinishedPage=yes
+ShowLanguageDialog=no
+; Per-user install: no administrator / UAC prompt needed
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
@@ -43,19 +48,16 @@ VersionInfoDescription={#AppName} Setup
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
-[Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
-
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\python\pythonw.exe"; Parameters: """{app}\desktop\launcher.py"""; WorkingDir: "{app}"; IconFilename: "{app}\desktop\dss.ico"; Comment: "Open the Kundrathur MSW Decision Support System"
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\python\pythonw.exe"; Parameters: """{app}\desktop\launcher.py"""; WorkingDir: "{app}"; IconFilename: "{app}\desktop\dss.ico"; Comment: "Open the Kundrathur MSW Decision Support System"; Tasks: desktopicon
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\python\pythonw.exe"; Parameters: """{app}\desktop\launcher.py"""; WorkingDir: "{app}"; IconFilename: "{app}\desktop\dss.ico"; Comment: "Open the Kundrathur MSW Decision Support System"
 
 [Run]
-Filename: "{app}\python\pythonw.exe"; Parameters: """{app}\desktop\launcher.py"""; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\python\pythonw.exe"; Parameters: """{app}\desktop\launcher.py"""; WorkingDir: "{app}"; Flags: nowait skipifsilent
 
 [UninstallRun]
 ; Stop the running DSS (only the copy started from this install folder)

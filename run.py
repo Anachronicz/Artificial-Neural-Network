@@ -3,7 +3,7 @@
 Kundrathur Municipal Waste DSS – Application Entry Point
 =========================================================
 Starts the Flask application with configuration loaded from environment
-variables. Uses Gunicorn in production and the built-in dev server locally.
+variables. Uses the built-in dev server; the Windows app uses Waitress.
 """
 
 import os

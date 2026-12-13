@@ -32,12 +32,13 @@ A full-stack **Decision Support System (DSS)** for municipal solid waste managem
 
 ## Install on Windows (recommended)
 
-1. Download **`KundrathurDSS-Setup-1.0.1.exe`** from the
+1. Download **`KundrathurDSS-Setup-1.0.2.exe`** from the
    [Releases page](https://github.com/Anachronicz/DSS_for_MSWM/releases/latest).
-2. Run it. It installs for your user account only, so no administrator rights are needed.
-   Python and all libraries are bundled, so nothing else has to be installed.
-3. Open **Kundrathur MSW DSS** from the desktop or the Start menu. The DSS opens in your
-   browser, and a green bin icon appears in the system tray (right-click it → *Quit* to stop).
+2. Double-click it. That's all: it installs (no questions, no administrator rights), creates a
+   **Kundrathur MSW DSS** shortcut on the desktop and in the Start menu, and opens the DSS in
+   your browser. Python and all libraries are bundled.
+3. Next time, just double-click the desktop shortcut. A green bin icon in the system tray
+   (next to the clock) shows the DSS is running; right-click it → *Quit* to stop it.
 
 > **"Windows protected your PC"?** The installer is not code-signed yet, so SmartScreen may
 > warn the first time you run the downloaded setup. Click **More info → Run anyway**.
@@ -56,8 +57,8 @@ python -m venv venv
 venv\Scripts\activate
 pip install -r requirements-desktop.txt
 python desktop\export_seed_db.py   # creates desktop\seed.sqlite3 from PostgreSQL (not kept in git)
-powershell -ExecutionPolicy Bypass -File installer\build.ps1 -Version 1.0.1
-# -> dist\KundrathurDSS-Setup-1.0.1.exe
+powershell -ExecutionPolicy Bypass -File installer\build.ps1 -Version 1.0.2
+# -> dist\KundrathurDSS-Setup-1.0.2.exe
 ```
 
 Set `SIGN_PFX` / `SIGN_PFX_PASSWORD` before building to code-sign the setup and remove the
@@ -83,19 +84,10 @@ Without PostgreSQL you can point the app at the starter database instead:
 
 Open http://localhost:5000 → register an account → start using the DSS.
 
-### Docker (Production)
-
-```bash
-# Update credentials in docker-compose.yml, then:
-docker-compose up --build -d
-```
-
-The app will be available at http://localhost:5000.
-
 ## Project Structure
 
 ```
-canned/
+DSS_for_MSWM/
 ├── apps/
 │   ├── __init__.py            # App factory
 │   ├── config.py              # Configuration (env-driven)
@@ -115,13 +107,12 @@ canned/
 │       └── home/              # index, tables, upload, dss, errors
 ├── models/                    # ANN model (.h5) + encoders (.pkl)
 ├── media/uploads/             # Uploaded .xlsx files
-├── Dockerfile
-├── docker-compose.yml
-├── gunicorn-cfg.py
+├── desktop/                   # Windows launcher, icon, starter-DB export
+├── installer/                 # build.ps1 + Inno Setup script
+├── requirements-desktop.txt   # extra packages for the Windows app
 ├── requirements.txt
 ├── .env.sample
 ├── .gitignore
-├── .dockerignore
 └── run.py                     # Entry point
 ```
 
@@ -146,7 +137,7 @@ When `DB_ENGINE` is not set, the app falls back to **SQLite** automatically.
 - **Frontend**: Material Dashboard 2 (Bootstrap 5), Chart.js, Leaflet
 - **ML Inference**: Pure NumPy (no TensorFlow dependency)
 - **Database**: SQLite (dev) / PostgreSQL + PostGIS (prod)
-- **Deployment**: Docker, Gunicorn
+- **Deployment**: Windows installer (embedded Python, Waitress, Inno Setup)
 
 ## License
 
