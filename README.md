@@ -55,7 +55,7 @@ scenario data (sanitary-worker names removed). Register a new account on first s
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements-desktop.txt
-python desktop\export_seed_db.py                  # refresh starter DB from PostgreSQL (optional)
+python desktop\export_seed_db.py   # creates desktop\seed.sqlite3 from PostgreSQL (not kept in git)
 powershell -ExecutionPolicy Bypass -File installer\build.ps1 -Version 1.0.0
 # -> dist\KundrathurDSS-Setup-1.0.0.exe
 ```
